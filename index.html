@@ -1,0 +1,1108 @@
+```html
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Prompt Enhancer</title>
+
+
+    <style>
+
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 900px;
+            margin: 40px auto;
+            padding: 0 20px;
+            background-color: #f7f7f7;
+        }
+
+
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+        }
+
+
+        h1 {
+            margin-bottom: 5px;
+        }
+
+
+        h2 {
+            margin-top: 30px;
+        }
+
+
+        .description {
+            color: #555;
+            margin-bottom: 30px;
+        }
+
+
+        label {
+            display: block;
+            font-weight: bold;
+            margin-top: 20px;
+            margin-bottom: 8px;
+        }
+
+
+        input,
+        select,
+        textarea {
+
+            width: 100%;
+
+            box-sizing: border-box;
+
+            padding: 12px;
+
+            border: 1px solid #ccc;
+
+            border-radius: 6px;
+
+            font-size: 15px;
+
+            font-family: Arial, sans-serif;
+
+        }
+
+
+        textarea {
+
+            min-height: 120px;
+
+            resize: vertical;
+
+        }
+
+
+        button {
+
+            margin-top: 25px;
+
+            padding: 12px 22px;
+
+            border: none;
+
+            border-radius: 6px;
+
+            background-color: #111;
+
+            color: white;
+
+            font-size: 16px;
+
+            cursor: pointer;
+
+        }
+
+
+        button:hover {
+
+            background-color: #333;
+
+        }
+
+
+        button:disabled {
+
+            background-color: #999;
+
+            cursor: not-allowed;
+
+        }
+
+
+        .output-section {
+
+            margin-top: 35px;
+
+        }
+
+
+        .error {
+
+            color: #b00020;
+
+            margin-top: 15px;
+
+        }
+
+
+        .success {
+
+            color: #176b36;
+
+            margin-top: 15px;
+
+        }
+
+
+        .note {
+
+            font-size: 13px;
+
+            color: #666;
+
+            margin-top: 8px;
+
+            line-height: 1.5;
+
+        }
+
+
+        .model-description {
+
+            font-size: 13px;
+
+            color: #666;
+
+            margin-top: 8px;
+
+            line-height: 1.5;
+
+        }
+
+
+        #output {
+
+            min-height: 350px;
+
+        }
+
+    </style>
+
+</head>
+
+
+<body>
+
+
+<div class="container">
+
+
+    <h1>✨ Prompt Enhancer</h1>
+
+
+    <p class="description">
+
+        Enter a Role, Context, and Task.
+
+        The app will turn them into a clearer and more effective prompt.
+
+    </p>
+
+
+
+    <!-- ==========================================
+         API KEY
+         ========================================== -->
+
+
+    <h2>1. OpenAI API Key</h2>
+
+
+    <label for="apiKey">
+
+        OpenAI API Key
+
+    </label>
+
+
+    <input
+
+        type="password"
+
+        id="apiKey"
+
+        placeholder="sk-..."
+
+    >
+
+
+    <div class="note">
+
+        Your API key is not saved by this webpage.
+
+        It is used only to make the current API request.
+
+        Do not use this browser-only version for a public/shared application.
+
+    </div>
+
+
+
+    <!-- ==========================================
+         MODEL SELECTION
+         ========================================== -->
+
+
+    <h2>2. Which GPT model should I use?</h2>
+
+
+    <label for="model">
+
+        Select a model
+
+    </label>
+
+
+    <select id="model" onchange="updateModelDescription()">
+
+
+        <option value="gpt-5.6-sol">
+
+            GPT-5.6 Sol — Best quality / complex tasks
+
+        </option>
+
+
+        <option value="gpt-5.6-terra">
+
+            GPT-5.6 Terra — Balance of quality and cost
+
+        </option>
+
+
+        <option value="gpt-5.6-luna">
+
+            GPT-5.6 Luna — Lower cost / high volume
+
+        </option>
+
+
+        <option value="recommend">
+
+            Help me choose
+
+        </option>
+
+
+    </select>
+
+
+    <div
+
+        id="modelDescription"
+
+        class="model-description"
+
+    >
+
+        Recommended when you want the strongest reasoning and quality.
+
+    </div>
+
+
+
+    <!-- ==========================================
+         USER INPUTS
+         ========================================== -->
+
+
+    <h2>3. Build your prompt</h2>
+
+
+    <label for="role">
+
+        Role
+
+    </label>
+
+
+    <textarea
+
+        id="role"
+
+        placeholder="Example: You are an experienced social impact researcher."
+
+    ></textarea>
+
+
+
+    <label for="context">
+
+        Context
+
+    </label>
+
+
+    <textarea
+
+        id="context"
+
+        placeholder="Example: I work on data quality and research for an NGO..."
+
+    ></textarea>
+
+
+
+    <label for="task">
+
+        Task
+
+    </label>
+
+
+    <textarea
+
+        id="task"
+
+        placeholder="Example: Help me design a process for improving survey quality."
+
+    ></textarea>
+
+
+
+    <!-- ==========================================
+         BUTTON
+         ========================================== -->
+
+
+    <button
+
+        id="enhanceButton"
+
+        onclick="enhancePrompt()"
+
+    >
+
+        ✨ Enhance Prompt
+
+    </button>
+
+
+    <div
+
+        id="errorMessage"
+
+        class="error"
+
+    ></div>
+
+
+
+    <!-- ==========================================
+         OUTPUT
+         ========================================== -->
+
+
+    <div class="output-section">
+
+
+        <h2>4. Enhanced Prompt</h2>
+
+
+        <textarea
+
+            id="output"
+
+            placeholder="Your improved prompt will appear here..."
+
+            readonly
+
+        ></textarea>
+
+
+    </div>
+
+
+</div>
+
+
+
+<script>
+
+
+// ==================================================
+// MODEL DESCRIPTIONS
+// ==================================================
+
+
+function updateModelDescription() {
+
+
+    const model = document.getElementById("model").value;
+
+    const description = document.getElementById("modelDescription");
+
+
+    if (model === "gpt-5.6-sol") {
+
+
+        description.textContent =
+
+            "Best choice when prompt quality and complex reasoning are the priority.";
+
+
+    }
+
+
+    else if (model === "gpt-5.6-terra") {
+
+
+        description.textContent =
+
+            "Good balance between quality, capability, and cost.";
+
+
+    }
+
+
+    else if (model === "gpt-5.6-luna") {
+
+
+        description.textContent =
+
+            "Best suited to simpler, high-volume tasks where cost matters.";
+
+
+    }
+
+
+    else {
+
+
+        description.textContent =
+
+            "GPT will first consider your task and recommend the most appropriate model.";
+
+
+    }
+
+}
+
+
+
+// ==================================================
+// MAIN FUNCTION
+// ==================================================
+
+
+async function enhancePrompt() {
+
+
+    // ----------------------------------------------
+    // Get values from webpage
+    // ----------------------------------------------
+
+
+    const apiKey =
+
+        document.getElementById("apiKey").value.trim();
+
+
+    const role =
+
+        document.getElementById("role").value.trim();
+
+
+    const context =
+
+        document.getElementById("context").value.trim();
+
+
+    const task =
+
+        document.getElementById("task").value.trim();
+
+
+    const selectedModel =
+
+        document.getElementById("model").value;
+
+
+    const output =
+
+        document.getElementById("output");
+
+
+    const errorMessage =
+
+        document.getElementById("errorMessage");
+
+
+    const button =
+
+        document.getElementById("enhanceButton");
+
+
+
+    // ----------------------------------------------
+    // Clear previous messages
+    // ----------------------------------------------
+
+
+    errorMessage.textContent = "";
+
+    output.value = "";
+
+
+
+    // ----------------------------------------------
+    // Validate inputs
+    // ----------------------------------------------
+
+
+    if (!apiKey) {
+
+
+        errorMessage.textContent =
+
+            "Please enter your OpenAI API key.";
+
+        return;
+
+    }
+
+
+    if (!role) {
+
+
+        errorMessage.textContent =
+
+            "Please enter a Role.";
+
+        return;
+
+    }
+
+
+    if (!context) {
+
+
+        errorMessage.textContent =
+
+            "Please enter the Context.";
+
+        return;
+
+    }
+
+
+    if (!task) {
+
+
+        errorMessage.textContent =
+
+            "Please enter the Task.";
+
+        return;
+
+    }
+
+
+
+    // ----------------------------------------------
+    // Loading state
+    // ----------------------------------------------
+
+
+    button.disabled = true;
+
+    button.textContent = "Enhancing prompt...";
+
+
+
+    try {
+
+
+        // ==========================================
+        // STEP 1:
+        // If user selected "Help me choose",
+        // ask GPT to recommend a model.
+        // ==========================================
+
+
+        let modelToUse = selectedModel;
+
+
+        if (selectedModel === "recommend") {
+
+
+            const recommendationInstructions = `
+
+You are helping select an OpenAI model for a prompt-enhancement task.
+
+Look at the Role, Context and Task below.
+
+Choose ONE of these model IDs:
+
+- gpt-5.6-sol = strongest choice for complex reasoning and professional work
+- gpt-5.6-terra = balance of intelligence and cost
+- gpt-5.6-luna = cost-sensitive and high-volume work
+
+Return ONLY the model ID.
+
+Do not explain your choice.
+
+`;
+
+
+            const recommendationInput = `
+
+ROLE:
+
+${role}
+
+
+CONTEXT:
+
+${context}
+
+
+TASK:
+
+${task}
+
+`;
+
+
+            const recommendationResponse = await fetch(
+
+                "https://api.openai.com/v1/responses",
+
+                {
+
+                    method: "POST",
+
+                    headers: {
+
+                        "Content-Type": "application/json",
+
+                        "Authorization": "Bearer " + apiKey
+
+                    },
+
+
+                    body: JSON.stringify({
+
+                        model: "gpt-5.6-sol",
+
+                        instructions:
+
+                            recommendationInstructions,
+
+                        input:
+
+                            recommendationInput
+
+                    })
+
+                }
+
+            );
+
+
+            if (!recommendationResponse.ok) {
+
+
+                const errorData =
+
+                    await recommendationResponse.json();
+
+
+                throw new Error(
+
+                    errorData.error?.message ||
+
+                    "Could not determine the recommended model."
+
+                );
+
+            }
+
+
+            const recommendationData =
+
+                await recommendationResponse.json();
+
+
+            let recommendation = "";
+
+
+            if (recommendationData.output) {
+
+
+                for (
+
+                    const item
+
+                    of recommendationData.output
+
+                ) {
+
+
+                    if (
+
+                        item.type === "message"
+
+                        && item.content
+
+                    ) {
+
+
+                        for (
+
+                            const content
+
+                            of item.content
+
+                        ) {
+
+
+                            if (
+
+                                content.type === "output_text"
+
+                            ) {
+
+
+                                recommendation +=
+
+                                    content.text;
+
+                            }
+
+                        }
+
+                    }
+
+                }
+
+            }
+
+
+            recommendation =
+
+                recommendation.trim();
+
+
+            // Safety check:
+            // Only allow the three models we specified.
+
+
+            const allowedModels = [
+
+                "gpt-5.6-sol",
+
+                "gpt-5.6-terra",
+
+                "gpt-5.6-luna"
+
+            ];
+
+
+            if (
+
+                !allowedModels.includes(recommendation)
+
+            ) {
+
+
+                modelToUse = "gpt-5.6-terra";
+
+
+            }
+
+
+            else {
+
+
+                modelToUse = recommendation;
+
+            }
+
+        }
+
+
+
+        // ==========================================
+        // STEP 2:
+        // Instructions for prompt enhancement
+        // ==========================================
+
+
+        const instructions = `
+
+You are an expert prompt engineer.
+
+Your job is to transform the user's Role, Context, and Task
+into ONE clear, specific, high-quality prompt that the user
+can copy and paste into GPT.
+
+IMPORTANT RULES:
+
+1. Your output must be ONLY the improved prompt.
+
+2. Do NOT answer, solve, execute, or perform the user's task.
+
+3. The improved prompt MUST explicitly instruct GPT to clarify
+assumptions before responding.
+
+4. The improved prompt must tell GPT to identify important
+missing information and ask clarifying questions when needed.
+
+5. Preserve the user's actual intent.
+
+6. Do not invent facts, background information, constraints,
+or requirements that were not provided.
+
+7. Make the role, context and task clear.
+
+8. Add useful output requirements where they are reasonably
+implied by the user's task.
+
+9. Make the resulting prompt specific and actionable without
+making it unnecessarily long.
+
+10. The final prompt should be suitable for pasting directly
+into GPT.
+
+11. Do NOT provide an explanation of what you changed.
+
+12. Do NOT mention that you are a prompt engineer.
+
+13. Return ONLY the final improved prompt.
+
+`;
+
+
+        // ==========================================
+        // STEP 3:
+        // Combine user inputs
+        // ==========================================
+
+
+        const userInput = `
+
+ROLE:
+
+${role}
+
+
+CONTEXT:
+
+${context}
+
+
+TASK:
+
+${task}
+
+`;
+
+
+
+        // ==========================================
+        // STEP 4:
+        // Call OpenAI Responses API
+        // ==========================================
+
+
+        const response = await fetch(
+
+            "https://api.openai.com/v1/responses",
+
+            {
+
+                method: "POST",
+
+
+                headers: {
+
+                    "Content-Type": "application/json",
+
+                    "Authorization": "Bearer " + apiKey
+
+                },
+
+
+                body: JSON.stringify({
+
+                    model: modelToUse,
+
+                    instructions: instructions,
+
+                    input: userInput
+
+                })
+
+            }
+
+        );
+
+
+
+        // ==========================================
+        // STEP 5:
+        // Handle API error
+        // ==========================================
+
+
+        if (!response.ok) {
+
+
+            const errorData =
+
+                await response.json();
+
+
+            throw new Error(
+
+                errorData.error?.message ||
+
+                "OpenAI API request failed."
+
+            );
+
+        }
+
+
+
+        // ==========================================
+        // STEP 6:
+        // Read response
+        // ==========================================
+
+
+        const data =
+
+            await response.json();
+
+
+
+        // ==========================================
+        // STEP 7:
+        // Extract generated text
+        // ==========================================
+
+
+        let enhancedPrompt = "";
+
+
+        if (data.output) {
+
+
+            for (
+
+                const item
+
+                of data.output
+
+            ) {
+
+
+                if (
+
+                    item.type === "message"
+
+                    && item.content
+
+                ) {
+
+
+                    for (
+
+                        const content
+
+                        of item.content
+
+                    ) {
+
+
+                        if (
+
+                            content.type === "output_text"
+
+                        ) {
+
+
+                            enhancedPrompt +=
+
+                                content.text;
+
+                        }
+
+                    }
+
+                }
+
+            }
+
+        }
+
+
+
+        // ==========================================
+        // STEP 8:
+        // Check output
+        // ==========================================
+
+
+        if (!enhancedPrompt) {
+
+
+            throw new Error(
+
+                "The API returned a response, but no text was found."
+
+            );
+
+        }
+
+
+
+        // ==========================================
+        // STEP 9:
+        // Show ONLY enhanced prompt
+        // ==========================================
+
+
+        output.value =
+
+            enhancedPrompt.trim();
+
+
+
+    }
+
+
+    catch (error) {
+
+
+        errorMessage.textContent =
+
+            "Something went wrong: " + error.message;
+
+
+    }
+
+
+    finally {
+
+
+        button.disabled = false;
+
+        button.textContent = "✨ Enhance Prompt";
+
+    }
+
+}
+
+
+</script>
+
+
+</body>
+
+</html>
+```
